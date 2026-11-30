@@ -1,7 +1,13 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 import { enTitle, groups, i18nMetaField, seoField, slugField, titleField } from './shared';
 
+/** Nested objects (e.g. textSection) must not set `group` — they have no field groups. */
 const body = defineField({
+	name: 'body',
+	type: 'internationalizedArrayBlockContent'
+});
+
+const bodyInContent = defineField({
 	name: 'body',
 	type: 'internationalizedArrayBlockContent',
 	group: 'content'
@@ -181,7 +187,7 @@ export const event = defineType({
 		defineField({ name: 'venueName', type: 'string' }),
 		defineField({ name: 'venueAddress', type: 'text', rows: 2 }),
 		defineField({ name: 'summary', type: 'internationalizedArrayText' }),
-		body,
+		bodyInContent,
 		defineField({ name: 'heroImage', type: 'accessibleImage' }),
 		defineField({ name: 'gallery', type: 'array', of: [{ type: 'accessibleImage' }] }),
 		defineField({ name: 'videos', title: 'YouTube URLs', type: 'array', of: [{ type: 'url' }] }),
@@ -213,7 +219,7 @@ export const teamMember = defineType({
 		defineField({ name: 'order', type: 'number' }),
 		defineField({ name: 'photo', type: 'accessibleImage' }),
 		defineField({ name: 'shortBio', type: 'internationalizedArrayText' }),
-		body,
+		bodyInContent,
 		defineField({ name: 'socials', type: 'array', of: [{ type: 'link' }] }),
 		seoField,
 		i18nMetaField
