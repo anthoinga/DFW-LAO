@@ -7,4 +7,8 @@ src/lib/paraglide
 worker-configuration.d.ts
 src/lib/sanity/types.ts
 /static/
+# Paraglide generates these beside the committed settings.json
 project.inlang/cache
+project.inlang/.lix
+project.inlang/.meta.json
+project.inlang/README.md
