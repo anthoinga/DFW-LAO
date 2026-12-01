@@ -11,8 +11,8 @@ rewritten in the Studio.
 | Page editing                           | Sanity Studio with visual editing                            |
 | Newsletter signup                      | Own form → Studio inbox                                      |
 | Contact form                           | Own form → Studio inbox + email                              |
-| Social services intake                 | Secure form → D1, multi-select programs, consent             |
-| Camp registration (one child per form) | Multi-child form → D1, consents, confirmation email          |
+| Social services intake                 | Secure form → Postgres, multi-select programs, consent       |
+| Camp registration (one child per form) | Multi-child form → Postgres, consents, confirmation email    |
 | "Buy Now" tuition payment              | Payment at camp (stated on the camp season)                  |
 | Donorbox, PayPal, Zelle, Venmo         | Links on `/support`                                          |
 | Photo galleries                        | Native gallery with Sanity image CDN                         |
@@ -20,7 +20,7 @@ rewritten in the Studio.
 | Hand-built event pages                 | `event` documents with Event structured data                 |
 | Board bios                             | `teamMember` documents at `/about/[person]`                  |
 | SEO settings, sitemap, robots          | Per-document SEO, generated sitemap/robots, redirect manager |
-| Analytics                              | GA4, Search Console, Cloudflare Web Analytics                |
+| Analytics                              | GA4, Search Console, Vercel Web Analytics                    |
 | Member accounts                        | Dropped                                                      |
 | Fixed-width mobile layout              | Responsive from 320px                                        |
 

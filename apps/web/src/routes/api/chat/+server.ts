@@ -6,6 +6,7 @@ import {
 	validateMessages,
 	verifyChatToken
 } from '#lib/server/chat.ts';
+import { consumeChatQuota } from '#lib/server/db.ts';
 import { env } from '#lib/server/env.ts';
 import { verifyTurnstile } from '#lib/server/security.ts';
 import type { RequestHandler } from './$types';
@@ -14,7 +15,7 @@ import type { RequestHandler } from './$types';
  * POST { messages, turnstileToken? , chatToken? } → text/event-stream.
  * Guarded by Turnstile (first turn), a per-IP rate limit, a daily global cap and the prepaid API balance.
  */
-export const POST: RequestHandler = async ({ request, platform, getClientAddress }) => {
+export const POST: RequestHandler = async ({ request, getClientAddress }) => {
 	const apiKey = env.ANTHROPIC_API_KEY;
 	if (!apiKey) return json({ error: 'unavailable' }, { status: 503 });
 
@@ -34,19 +35,8 @@ export const POST: RequestHandler = async ({ request, platform, getClientAddress
 		chatToken = await issueChatToken();
 	}
 
-	const bindings = platform?.env;
-	if (bindings?.CHAT_LIMITER) {
-		const { success } = await bindings.CHAT_LIMITER.limit({ key: ip });
-		if (!success) return json({ error: 'rate_limited' }, { status: 429 });
-	}
-	if (bindings?.KV) {
-		const key = `chat:${new Date().toISOString().slice(0, 10)}`;
-		const count = Number((await bindings.KV.get(key)) ?? 0);
-		if (count >= env.CHAT_DAILY_LIMIT) {
-			return json({ error: 'daily_limit' }, { status: 429 });
-		}
-		await bindings.KV.put(key, String(count + 1), { expirationTtl: 2 * 86_400 });
-	}
+	const quota = await consumeChatQuota(ip, env.CHAT_DAILY_LIMIT);
+	if (quota !== 'ok') return json({ error: quota }, { status: 429 });
 
 	return new Response(streamReply(apiKey, await systemPrompt(), messages), {
 		headers: {

@@ -68,25 +68,24 @@ All generated from the CMS, so there is one source of truth:
 
 Chat (`/api/chat`): Claude Haiku 5.5 with the full site text as a cached system prompt; answers only
 from that text, in the visitor's language. Guarded by Turnstile on the first message, a per-visitor
-rate limit, a daily cap (KV) and prepaid API credits. Conversations are not stored.
+rate limit, a daily cap (Postgres) and prepaid API credits. Conversations are not stored.
 
 Never exposed to these surfaces: form submissions, personal card contact details, drafts.
 
 ## Forms and data handling
 
-| Form                           | Stored in                                  | Notification                                         |
-| ------------------------------ | ------------------------------------------ | ---------------------------------------------------- |
-| Camp registration              | D1 (`camp_registrations`, `camp_children`) | Org email (no medical details) + parent confirmation |
-| Community help request         | D1 (`assistance_requests`)                 | Org email (no free-text details)                     |
-| Contact, volunteer, newsletter | Sanity `submissions` dataset               | Org email for contact and volunteer                  |
+| Form                           | Stored in                                        | Notification                                         |
+| ------------------------------ | ------------------------------------------------ | ---------------------------------------------------- |
+| Camp registration              | Postgres (`camp_registrations`, `camp_children`) | Org email (no medical details) + parent confirmation |
+| Community help request         | Postgres (`assistance_requests`)                 | Org email (no free-text details)                     |
+| Contact, volunteer, newsletter | Sanity `submissions` dataset                     | Org email for contact and volunteer                  |
 
 All forms: server-side validation (Zod), Turnstile, consent where required. Sensitive records are
-deleted after one year and are viewable only at `/admin/submissions`, protected by a Cloudflare Access
-policy and re-verified in the app.
+deleted after one year and are viewable only at `/admin/submissions`, behind `ADMIN_PASSWORD`.
 
 ## Digital cards
 
-`links.dallasfwlaoheritage.com` is served by the same Worker; the hostname routes requests to
+`links.dallasfwlaoheritage.com` is a domain on the same Vercel project; the hostname routes requests to
 `src/routes/links`. Cards are `linkCard` documents (one organization card, one per person).
 
 - Featured links can be scheduled, so printed QR codes and NFC tags never need updating.

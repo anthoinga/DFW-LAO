@@ -13,7 +13,7 @@ export const variables = defineEnvVars({
 	PUBLIC_TURNSTILE_SITE_KEY: {
 		public: true,
 		schema: (v) => v || '1x00000000000000000000AA',
-		description: 'Cloudflare Turnstile site key (defaults to the always-pass test key)'
+		description: 'Turnstile site key (defaults to the always-pass test key)'
 	},
 
 	SANITY_READ_TOKEN: { schema: optional },
@@ -38,8 +38,9 @@ export const variables = defineEnvVars({
 		}
 	},
 
-	CF_ACCESS_TEAM_DOMAIN: { schema: optional },
-	CF_ACCESS_AUD: { schema: optional },
+	DATABASE_URL: { schema: optional, description: 'Postgres connection string for sensitive forms' },
+	POSTGRES_URL: { schema: optional, description: 'Set by the Vercel Postgres / Neon integration' },
+	ADMIN_PASSWORD: { schema: optional, description: 'Password for /admin/submissions' },
 
 	GOOGLE_WALLET_ISSUER_ID: { schema: optional },
 	GOOGLE_WALLET_SERVICE_ACCOUNT_EMAIL: { schema: optional },

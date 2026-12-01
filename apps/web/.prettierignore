@@ -4,7 +4,7 @@ pnpm-lock.yaml
 # Generated
 src/lib/paraglide
 .svelte-kit
-worker-configuration.d.ts
+.vercel
 src/lib/sanity/types.ts
 /static/
 # Paraglide generates these beside the committed settings.json

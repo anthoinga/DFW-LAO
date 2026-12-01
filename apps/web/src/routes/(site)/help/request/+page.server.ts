@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { handleForm } from '#lib/server/actions.ts';
+import { databaseConfigured } from '#lib/server/db.ts';
 import { assistanceSchema } from '#lib/server/forms.ts';
 import { loadRoutePage } from '#lib/server/page.ts';
 import { saveAssistanceRequest } from '#lib/server/submissions.ts';
@@ -12,10 +13,9 @@ export const load: PageServerLoad = async () => {
 
 export const actions: Actions = {
 	default: async (event) => {
-		const db = event.platform?.env.DB;
-		if (!db) error(503, 'Requests are temporarily unavailable');
+		if (!databaseConfigured()) error(503, 'Requests are temporarily unavailable');
 		return handleForm(event, assistanceSchema, (data, locale) =>
-			saveAssistanceRequest(db, data, locale)
+			saveAssistanceRequest(data, locale)
 		);
 	}
 };
