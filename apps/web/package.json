@@ -10,14 +10,14 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
-		"preview": "wrangler dev .svelte-kit/cloudflare/_worker.js --port 4173 --infer-origin-from-routes=false",
+		"preview": "vite preview --port 4173",
 		"prepare": "svelte-kit sync && paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide || echo ''",
-		"check": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide && wrangler types && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"test": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide && vitest --run",
 		"test:e2e": "playwright test",
-		"db:migrate": "wrangler d1 migrations apply dfw-lao-submissions --local",
+		"db:migrate": "node --experimental-strip-types scripts/db-migrate.ts",
 		"i18n:ui": "node --experimental-strip-types scripts/i18n-ui.ts",
 		"i18n:backfill": "node --experimental-strip-types scripts/i18n-backfill.ts"
 	},
@@ -32,6 +32,7 @@
 		"lenis": "^1.3.27",
 		"schema-dts": "^2.1.0",
 		"uqr": "^0.1.3",
+		"postgres": "^3.4.7",
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
@@ -40,7 +41,6 @@
 		"@inlang/paraglide-js": "^2.18.2",
 		"@inlang/plugin-message-format": "^4.6.0",
 		"@playwright/test": "1.63.0",
-		"@sveltejs/adapter-cloudflare": "^8.0.0",
 		"@sveltejs/adapter-vercel": "^7.0.4",
 		"@sveltejs/kit": "^3.0.0",
 		"@sveltejs/vite-plugin-svelte": "^7.2.0",
@@ -59,7 +59,6 @@
 		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.60.1",
 		"vite": "^8.3.0",
-		"vitest": "^4.1.8",
-		"wrangler": "^4.97.0"
+		"vitest": "^4.1.8"
 	}
 }

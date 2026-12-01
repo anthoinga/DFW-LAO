@@ -1,22 +1,23 @@
--- Sensitive submissions. Access is limited to the Access-protected /admin area.
-CREATE TABLE assistance_requests (
+-- Sensitive submissions and chat counters. Re-running is safe.
+
+CREATE TABLE IF NOT EXISTS assistance_requests (
 	id TEXT PRIMARY KEY,
-	received_at TEXT NOT NULL DEFAULT (datetime('now')),
+	received_at TIMESTAMPTZ NOT NULL DEFAULT now(),
 	locale TEXT NOT NULL,
 	first_name TEXT NOT NULL,
 	last_name TEXT NOT NULL,
 	email TEXT,
 	phone TEXT,
-	programs TEXT NOT NULL, -- JSON array
+	programs TEXT NOT NULL,
 	details TEXT,
 	preferred_language TEXT,
-	consent_at TEXT NOT NULL,
-	purge_after TEXT NOT NULL
+	consent_at TIMESTAMPTZ NOT NULL,
+	purge_after TIMESTAMPTZ NOT NULL
 );
 
-CREATE TABLE camp_registrations (
+CREATE TABLE IF NOT EXISTS camp_registrations (
 	id TEXT PRIMARY KEY,
-	received_at TEXT NOT NULL DEFAULT (datetime('now')),
+	received_at TIMESTAMPTZ NOT NULL DEFAULT now(),
 	locale TEXT NOT NULL,
 	season_year INTEGER NOT NULL,
 	parent_name TEXT NOT NULL,
@@ -24,14 +25,14 @@ CREATE TABLE camp_registrations (
 	parent_phone TEXT NOT NULL,
 	emergency_name TEXT NOT NULL,
 	emergency_phone TEXT NOT NULL,
-	volunteer_interest INTEGER NOT NULL DEFAULT 0,
+	volunteer_interest SMALLINT NOT NULL DEFAULT 0,
 	comments TEXT,
-	photo_release INTEGER NOT NULL,
-	liability_consent_at TEXT NOT NULL,
-	purge_after TEXT NOT NULL
+	photo_release SMALLINT NOT NULL,
+	liability_consent_at TIMESTAMPTZ NOT NULL,
+	purge_after TIMESTAMPTZ NOT NULL
 );
 
-CREATE TABLE camp_children (
+CREATE TABLE IF NOT EXISTS camp_children (
 	id TEXT PRIMARY KEY,
 	registration_id TEXT NOT NULL REFERENCES camp_registrations(id) ON DELETE CASCADE,
 	first_name TEXT NOT NULL,
@@ -41,6 +42,18 @@ CREATE TABLE camp_children (
 	allergies_medical TEXT
 );
 
-CREATE INDEX idx_assistance_purge ON assistance_requests(purge_after);
-CREATE INDEX idx_camp_purge ON camp_registrations(purge_after);
-CREATE INDEX idx_children_registration ON camp_children(registration_id);
+CREATE TABLE IF NOT EXISTS chat_daily (
+	day DATE PRIMARY KEY,
+	count INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS chat_ip_hits (
+	ip TEXT NOT NULL,
+	window_start TIMESTAMPTZ NOT NULL,
+	hits INTEGER NOT NULL,
+	PRIMARY KEY (ip, window_start)
+);
+
+CREATE INDEX IF NOT EXISTS idx_assistance_purge ON assistance_requests(purge_after);
+CREATE INDEX IF NOT EXISTS idx_camp_purge ON camp_registrations(purge_after);
+CREATE INDEX IF NOT EXISTS idx_children_registration ON camp_children(registration_id);

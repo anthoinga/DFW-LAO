@@ -1,28 +1,42 @@
 import { dev } from '$app/env';
-import { error } from '@sveltejs/kit';
-import { verifyAccess } from '#lib/server/security.ts';
-import type { PageServerLoad } from './$types';
+import { fail, redirect } from '@sveltejs/kit';
+import { env } from '#lib/server/env.ts';
+import {
+	adminCookieName,
+	adminSessionValue,
+	hasAdminSession,
+	passwordMatches
+} from '#lib/server/security.ts';
+import { listSubmissions } from '#lib/server/submissions.ts';
+import type { Actions, PageServerLoad } from './$types';
 
-type Row = Record<string, string | number | null>;
+const cookieOptions = {
+	httpOnly: true,
+	secure: !dev,
+	sameSite: 'lax' as const,
+	path: '/admin',
+	maxAge: 60 * 60 * 12
+};
 
-/** Sensitive submissions. Protected by a Cloudflare Access policy and verified again here. */
-export const load: PageServerLoad = async ({ request, platform, setHeaders }) => {
-	const user = await verifyAccess(request);
-	if (!user && !dev) error(403, 'Forbidden');
+/** Sensitive submissions. A password cookie gates this page; nothing here is in the CMS. */
+export const load: PageServerLoad = async ({ cookies, setHeaders }) => {
 	setHeaders({ 'cache-control': 'private, no-store' });
+	const password = env.ADMIN_PASSWORD;
+	const openInDev = dev && !password;
+	const signedIn =
+		openInDev || (password ? await hasAdminSession(cookies.get(adminCookieName), password) : false);
+	if (!signedIn)
+		return { signedIn: false, configured: Boolean(password), assistance: [], registrations: [] };
+	return { signedIn: true, configured: true, ...(await listSubmissions()) };
+};
 
-	const db = platform?.env.DB;
-	if (!db) return { user, assistance: [] as Row[], registrations: [] as Row[] };
-
-	const [assistance, registrations] = await Promise.all([
-		db.prepare('SELECT * FROM assistance_requests ORDER BY received_at DESC LIMIT 200').all<Row>(),
-		db
-			.prepare(
-				`SELECT r.*, json_group_array(json_object('name', c.first_name || ' ' || c.last_name, 'age', c.age, 'tshirt', c.tshirt_size, 'medical', c.allergies_medical)) AS children
-				 FROM camp_registrations r LEFT JOIN camp_children c ON c.registration_id = r.id
-				 GROUP BY r.id ORDER BY r.received_at DESC LIMIT 200`
-			)
-			.all<Row>()
-	]);
-	return { user, assistance: assistance.results, registrations: registrations.results };
+export const actions: Actions = {
+	login: async ({ request, cookies }) => {
+		const password = env.ADMIN_PASSWORD;
+		const given = String((await request.formData()).get('password') ?? '');
+		if (!password || !(await passwordMatches(given, password)))
+			return fail(401, { error: 'Incorrect password' });
+		cookies.set(adminCookieName, await adminSessionValue(password), cookieOptions);
+		redirect(303, '/admin/submissions');
+	}
 };

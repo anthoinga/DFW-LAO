@@ -6,6 +6,9 @@ export default defineCliConfig({
 		dataset: process.env.SANITY_STUDIO_DATASET || 'production'
 	},
 	studioHost: 'dfw-lao-heritage',
+	deployment: {
+		appId: 'k4e9wvtjti23rez4wyaelw8v'
+	},
 	typegen: {
 		path: '../web/src/**/*.{ts,svelte}',
 		schema: 'schema.json',

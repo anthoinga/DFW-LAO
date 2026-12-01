@@ -11,12 +11,7 @@ const gitignorePath = path.resolve(import.meta.dirname, '../../.gitignore');
 export default defineConfig(
 	includeIgnoreFile(gitignorePath),
 	{
-		ignores: [
-			'src/lib/paraglide/**',
-			'src/lib/sanity/types.ts',
-			'worker-configuration.d.ts',
-			'.svelte-kit/**'
-		]
+		ignores: ['src/lib/paraglide/**', 'src/lib/sanity/types.ts', '.svelte-kit/**']
 	},
 	js.configs.recommended,
 	ts.configs.recommended,

@@ -23,8 +23,8 @@ Branding and social content come last.
 
 - [ ] Create the Sanity project and datasets (`production`, private `submissions`); deploy the Studio;
       invite developers, the SEO lead and board members
-- [ ] Cloudflare: Worker, D1 database, KV namespace, Turnstile site, Access policy for `/admin`,
-      `links.` and `www.` custom domains, preview deployments
+- [ ] Vercel project, Postgres database, Turnstile keys, `ADMIN_PASSWORD`, `www.` and `links.`
+      domains, preview deployments
 - [ ] Secrets: Sanity tokens and webhook secret, Resend, Anthropic (prepaid credits, auto-reload off), Google Wallet
 - [ ] Sanity webhooks: translation (`/api/i18n/translate`) and cache purge on publish
 - [ ] Enable visual editing (Presentation) against preview deployments

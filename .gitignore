@@ -3,7 +3,6 @@ node_modules
 
 # Build output
 .svelte-kit
-.wrangler
 .output
 .vercel
 dist
@@ -13,7 +12,6 @@ build
 # Generated
 apps/web/src/lib/paraglide
 apps/web/project.inlang/cache
-apps/web/worker-configuration.d.ts
 apps/web/src/lib/sanity/types.ts
 apps/studio/schema.json
 
@@ -27,7 +25,6 @@ coverage
 .env
 .env.*
 !.env.example
-.dev.vars
 *.local.*
 
 # OS / editor

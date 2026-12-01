@@ -16,7 +16,7 @@ Agreed with the organization on 2026-11-13.
 | 10  | Team contact details     | No personal contact info on the main site (opt-in exception on digital cards, #20)                                     |
 | 11  | Instruments page         | Folded into the Camp page                                                                                              |
 | 12  | 2019 events              | Recreated as past events                                                                                               |
-| 13  | Hosting                  | Cloudflare (Workers, DNS, Turnstile, Registrar)                                                                        |
+| 13  | Hosting                  | Vercel for the site and domains. Postgres for sensitive forms. Turnstile stays for spam checks.                        |
 | 14  | CMS users                | Developers (admin), SEO lead, board members                                                                            |
 | 15  | Camp registration        | Several children per submission; allergy/medical notes, emergency contact, photo release and liability consent         |
 | 16  | Agent experience         | An "Agent" page plus machine-readable access for AI assistants: llms.txt, Markdown pages, JSON API, MCP server, chat   |

@@ -15,52 +15,25 @@ export async function verifyTurnstile(token: FormDataEntryValue | null, ip?: str
 	return Boolean(data.success);
 }
 
-const b64urlDecode = (s: string) =>
-	Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const ADMIN_COOKIE = 'admin_session';
 
-/**
- * Verifies the Cloudflare Access JWT on /admin requests (defense in depth behind the Access policy).
- * Returns the authenticated email, or null.
- */
-export async function verifyAccess(request: Request): Promise<string | null> {
-	const team = env.CF_ACCESS_TEAM_DOMAIN;
-	const aud = env.CF_ACCESS_AUD;
-	const token = request.headers.get('cf-access-jwt-assertion');
-	if (!team || !aud || !token) return null;
-
-	const [h, p, s] = token.split('.');
-	if (!h || !p || !s) return null;
-	const header = JSON.parse(new TextDecoder().decode(b64urlDecode(h))) as { kid: string };
-	const payload = JSON.parse(new TextDecoder().decode(b64urlDecode(p))) as {
-		aud: string | string[];
-		exp: number;
-		email?: string;
-		iss: string;
-	};
-
-	const certs = (await (await fetch(`https://${team}/cdn-cgi/access/certs`)).json()) as {
-		keys: (JsonWebKey & { kid: string })[];
-	};
-	const jwk = certs.keys.find((k) => k.kid === header.kid);
-	if (!jwk) return null;
-	const key = await crypto.subtle.importKey(
-		'jwk',
-		jwk,
-		{ name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
-		false,
-		['verify']
-	);
-	const valid = await crypto.subtle.verify(
-		'RSASSA-PKCS1-v1_5',
-		key,
-		b64urlDecode(s),
-		new TextEncoder().encode(`${h}.${p}`)
-	);
-	const audOk = Array.isArray(payload.aud) ? payload.aud.includes(aud) : payload.aud === aud;
-	if (!valid || !audOk || payload.exp * 1000 < Date.now() || payload.iss !== `https://${team}`)
-		return null;
-	return payload.email ?? null;
+/** Same-length digest so password checks do not leak the length of the real password. */
+export async function passwordMatches(given: string, expected: string) {
+	const a = toBase64Url(await hmacSha256('dfw-admin-login', given));
+	const b = toBase64Url(await hmacSha256('dfw-admin-login', expected));
+	return safeEqual(a, b);
 }
+
+export async function adminSessionValue(password: string) {
+	return toBase64Url(await hmacSha256(password, 'dfw-lao-admin'));
+}
+
+export async function hasAdminSession(cookie: string | undefined, password: string) {
+	if (!cookie) return false;
+	return safeEqual(cookie, await adminSessionValue(password));
+}
+
+export const adminCookieName = ADMIN_COOKIE;
 
 /** Constant-time comparison for webhook signatures. */
 export function safeEqual(a: string, b: string) {
